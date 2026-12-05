@@ -124,6 +124,25 @@ select.field.empty{color:#9EA1B3}
 .skeleton{height:240px;border-radius:24px;background:linear-gradient(90deg,#F6F3FB 25%,#FBF9FE 50%,#F6F3FB 75%);background-size:300% 100%;animation:sk 1.4s infinite}
 @keyframes sk{to{background-position:-150% 0}}
 
+/* phones: calmer type */
+@media (max-width:699px){
+  h1{font-size:19.5px;line-height:1.6}
+  .note{font-size:13px}
+  .greet p,.state p{font-size:14px}
+  .field{font-size:16px}
+  .phone{font-size:19px}
+  select.field{font-size:15px;padding-block:11px}
+  .label{font-size:14.5px}
+  .chip{min-height:44px;font-size:13.5px}
+  .btn{min-height:52px;font-size:15px}
+  .code strong{font-size:34px}
+  .state h1{font-size:21px}
+  .state svg.art{width:96px}
+  .rows div{font-size:13.5px}
+  .tip{font-size:13px}
+  .card{padding:26px 18px 22px}
+  main{padding-top:24px}
+}
 @media (min-width:700px){
   .top{padding-top:28px}.top img{height:40px}
   main{padding-top:48px}
@@ -222,10 +241,10 @@ function notFound(phone) {
   show(`<div class="state">
       <svg class="art" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="#F3EEFB"/><circle cx="54" cy="54" r="20" stroke="#834CBF" stroke-width="5"/><path d="M69 69l16 16" stroke="#834CBF" stroke-width="6" stroke-linecap="round"/><path d="M96 22q0 8 8 8q-8 0-8 8q0-8-8-8q8 0 8-8Z" fill="#F4B740"/></svg>
       <h1>مش لاقيين رقمك 🤔</h1>
-      <p>اتأكد إنه نفس الرقم اللي حجزت بيه.<br>ولو لسه مش لاقيه، كلّم سلمى وهي تظبطهالك</p>
+      <p>اتأكد إنه نفس الرقم اللي حجزت بيه.<br>ولو لسه مش لاقيه، اتواصل معانا على الواتساب وهنظبطهالك</p>
     </div>
     <div class="actions">
-      <a class="btn primary" href="${waLink(`أهلًا، عايز أأكد حضور Mission 0 ومش لاقي رقمي (${phone})`)}" target="_blank" rel="noopener">${waIcon}كلّم سلمى على الواتساب</a>
+      <a class="btn primary" href="${waLink(`أهلًا، عايز أأكد حضور Mission 0 ومش لاقي رقمي (${phone})`)}" target="_blank" rel="noopener">${waIcon}اتواصل معانا على الواتساب</a>
       <button class="btn ghost" id="again" type="button">جرّب رقم تاني</button>
     </div>`);
   app.querySelector('#again').addEventListener('click', () => phoneScreen(phone));
@@ -236,9 +255,9 @@ function closed() {
   show(`<div class="state">
       <svg class="art" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="#F3EEFB"/><rect x="40" y="54" width="40" height="30" rx="7" stroke="#834CBF" stroke-width="5"/><path d="M48 54v-8a12 12 0 0 1 24 0v8" stroke="#834CBF" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="69" r="4" fill="#834CBF"/></svg>
       <h1>التأكيد قفل</h1>
-      <p>آخر ميعاد كان الثلاثاء 8 ديسمبر الساعة 11:59 بالليل.<br>كلّم سلمى وهي تشوفلك الموضوع</p>
+      <p>آخر ميعاد كان الثلاثاء 8 ديسمبر الساعة 11:59 بالليل.<br>اتواصل معانا على الواتساب وهنشوفلك الموضوع</p>
     </div>
-    <div class="actions"><a class="btn primary" href="${waLink('أهلًا، كنت عايز أأكد حضور Mission 0 بس التأكيد قفل')}" target="_blank" rel="noopener">${waIcon}كلّم سلمى على الواتساب</a></div>`);
+    <div class="actions"><a class="btn primary" href="${waLink('أهلًا، كنت عايز أأكد حضور Mission 0 بس التأكيد قفل')}" target="_blank" rel="noopener">${waIcon}اتواصل معانا على الواتساب</a></div>`);
 }
 
 // ---------- load one student ----------
@@ -261,8 +280,7 @@ function form(s, session) {
   const q = (key, n, label, inner, extra = '') => `<div class="q" data-q="${key}"><div class="label">${n ? `<span class="n">${n}</span>` : ''}${label}${extra}</div>${inner}<p class="qerr" hidden></p></div>`;
   show(`<div class="greet"><h1>أهلًا يا ${esc(first(s.name))} 👋</h1><p>كمّل بياناتك عشان نأكد مكانك ونجهّز شهادتك</p></div>
     <form class="card" id="f" novalidate>
-      ${q('certName', 1, 'اسمك زي ما عايزه يتكتب في الشهادة', `<p class="help">اسمك الثلاثي بالعربي</p><input class="field" name="certName" autocomplete="name" maxlength="80" value="${esc(s.certName)}" placeholder="مثلًا: يوسف محمد كمال">`)}
-      ${q('enName', 0, 'اسمك بالإنجليزي', `<input class="field ltr" name="enName" dir="ltr" autocomplete="off" maxlength="80" value="${esc(s.enName)}" placeholder="Youssef Mohamed Kamal">`, ' <small>(اختياري)</small>')}
+      ${q('certName', 1, 'اسمك زي ما هيتكتب في الشهادة', `<p class="help">اسمك الثلاثي بالإنجليزي</p><input class="field ltr" name="certName" dir="ltr" lang="en" autocomplete="name" autocapitalize="words" spellcheck="false" maxlength="80" value="${esc(s.certName)}" placeholder="Youssef Mohamed Kamal">`)}
       ${q('grade', 2, 'إنت في سنة كام؟', chips('grade', GRADES, s.grade))}
       ${q('governorate', 3, 'من محافظة إيه؟', `<select class="field ${s.governorate ? '' : 'empty'}" name="governorate" aria-label="المحافظة"><option value="">اختار المحافظة</option>${GOVS.map(g => `<option ${g === s.governorate ? 'selected' : ''}>${g}</option>`).join('')}</select>`)}
       ${q('school', 4, 'نوع مدرستك', chips('school', SCHOOLS, s.school))}
@@ -286,7 +304,7 @@ function form(s, session) {
   app.querySelector('#other').addEventListener('click', () => { store.set(null); phoneScreen(); });
   function clear(q) { if (q) { q.classList.remove('bad'); q.querySelector('.qerr').hidden = true; } }
   const WHY = {
-    certName: 'اكتب اسمك الثلاثي (3 أسامي على الأقل)', enName: 'الاسم بالإنجليزي بالحروف الإنجليزي بس', grade: 'اختار سنتك',
+    certName: 'اكتب اسمك الثلاثي بالحروف الإنجليزي (3 أسامي على الأقل)', grade: 'اختار سنتك',
     governorate: 'اختار المحافظة', school: 'اختار نوع مدرستك', parentPhone: 'اكتب رقم ولي الأمر كامل', consent: 'لازم ولي أمرك يكون موافق',
   };
   function mark(fields) {
@@ -296,12 +314,11 @@ function form(s, session) {
   f.addEventListener('submit', async e => {
     e.preventDefault();
     const data = {
-      certName: f.certName.value.trim(), enName: f.enName.value.trim(), grade: val.grade, school: val.school,
+      certName: f.certName.value.trim().replace(/\s+/g, ' '), grade: val.grade, school: val.school,
       governorate: f.governorate.value, parentPhone: f.parentPhone.value.trim(), consent: f.consent.checked,
     };
     const bad = [];
-    if (data.certName.split(/\s+/).filter(Boolean).length < 3) bad.push('certName');
-    if (data.enName && !/^[A-Za-z][A-Za-z .'-]*$/.test(data.enName)) bad.push('enName');
+    if (data.certName.split(' ').length < 3 || !/^[A-Za-z][A-Za-z .'-]*$/.test(data.certName)) bad.push('certName');
     for (const k of ['grade', 'governorate', 'school']) if (!data[k]) bad.push(k);
     if (data.parentPhone.replace(/[^\d٠-٩]/g, '').length < 10) bad.push('parentPhone');
     if (!data.consent) bad.push('consent');
@@ -339,7 +356,7 @@ const sessionRows = se => `<div class="rows"><div><span>اليوم</span><b>${es
 function codeScreen(s, session) {
   show(`<div class="state">
       <svg class="art check" viewBox="0 0 120 104" fill="none" aria-hidden="true"><circle cx="60" cy="56" r="44" fill="#EAF7EF"/><path d="M40 57l13 13 27-28" stroke="#2E8B57" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M104 10q0 9 9 9q-9 0-9 9q0-9-9-9q9 0 9-9Z" fill="#F4B740"/><path d="M14 30q0 6 6 6q-6 0-6 6q0-6-6-6q6 0 6-6Z" fill="#C7A8F2"/></svg>
-      <h1>مكانك اتأكد يا ${esc(first(s.certName || s.name))} 🎉</h1>
+      <h1>مكانك اتأكد يا ${esc(first(s.name))} 🎉</h1>
       <p>ده الكود بتاعك في Zola</p>
       ${codeBlock(s.code)}
       <div class="tip">📸 خد سكرين شوت، هتحتاج الكود ده في السيشن</div>
@@ -351,11 +368,10 @@ function codeScreen(s, session) {
 }
 // ---------- 4. came back after confirming ----------
 function returning(s, session) {
-  show(`<div class="greet"><h1>أهلًا تاني يا ${esc(first(s.certName || s.name))} 👋</h1><p>إنت أكّدت قبل كده.. ده كودك وبياناتك</p></div>
+  show(`<div class="greet"><h1>أهلًا تاني يا ${esc(first(s.name))} 👋</h1><p>إنت أكّدت قبل كده.. ده كودك وبياناتك</p></div>
     ${codeBlock(s.code)}
     <div class="rows">
-      <div><span>الاسم</span><b>${esc(s.certName)}</b></div>
-      ${s.enName ? `<div><span>بالإنجليزي</span><b dir="ltr">${esc(s.enName)}</b></div>` : ''}
+      <div><span>الاسم في الشهادة</span><b dir="ltr">${esc(s.certName)}</b></div>
       <div><span>السنة</span><b>${esc(s.grade)}</b></div>
       <div><span>المحافظة</span><b>${esc(s.governorate)}</b></div>
       <div><span>المدرسة</span><b>${esc(s.school)}</b></div>

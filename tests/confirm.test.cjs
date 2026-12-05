@@ -64,10 +64,11 @@ test('save validates, writes the six answers + confirmed + time, and returns the
   const c = createConfirm({ token: 't', secret: 's', fetchImpl: fakeFetch(log), now: before });
   const ref = c.sign('11111111111111111111111111111111');
   await assert.rejects(c.save(ref, { certName: 'يوسف', grade: 'x', consent: false }), e => e.code === 'invalid' && e.fields.includes('certName') && e.fields.includes('consent'));
-  const out = await c.save(ref, { certName: 'يوسف  محمد دراز', enName: 'Youssef Mohamed Draz', grade: 'تانية إعدادي', governorate: 'الإسكندرية', school: 'تجريبي لغات', parentPhone: '01012345678', consent: true });
+  await assert.rejects(c.save(ref, { certName: 'يوسف محمد دراز', grade: 'تانية إعدادي', governorate: 'الإسكندرية', school: 'تجريبي لغات', parentPhone: '01012345678', consent: true }), e => e.fields.includes('certName'));
+  const out = await c.save(ref, { certName: 'Youssef  Mohamed Draz', grade: 'تانية إعدادي', governorate: 'الإسكندرية', school: 'تجريبي لغات', parentPhone: '01012345678', consent: true });
   assert.equal(out.code, 'Z-detp7');
   const patch = log.find(l => l.method === 'PATCH').body.properties;
-  assert.equal(patch['الاسم في الشهادة'].rich_text[0].text.content, 'يوسف محمد دراز');
+  assert.equal(patch['الاسم في الشهادة'].rich_text[0].text.content, 'Youssef Mohamed Draz');
   assert.equal(patch['رقم ولي الأمر'].phone_number, '+201012345678');
   assert.equal(patch['أكّد بالفورم'].checkbox, true);
   assert.ok(patch['وقت التأكيد'].date.start);
