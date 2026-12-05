@@ -23,6 +23,9 @@
     },
     "api/slots.js": {
       "maxDuration": 15
+    },
+    "api/confirm.js": {
+      "maxDuration": 15
     }
   },
   "rewrites": [
@@ -53,6 +56,10 @@
     {
       "source": "/admin",
       "destination": "/admin.html"
+    },
+    {
+      "source": "/confirm",
+      "destination": "/confirm.html"
     }
   ],
   "redirects": [
@@ -70,11 +77,29 @@
       "source": "/book",
       "destination": "/#book",
       "permanent": false
+    },
+    {
+      "source": "/confirm.html",
+      "destination": "/confirm",
+      "permanent": false
     }
   ],
   "headers": [
     {
       "source": "/admin",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/confirm",
       "headers": [
         {
           "key": "X-Robots-Tag",
