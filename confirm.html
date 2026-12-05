@@ -9,12 +9,12 @@
 <title>Zola Think - تأكيد الحضور</title>
 <link rel="icon" href="/favicon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@500;600;700&family=Readex+Pro:wght@400;500&family=Marhey:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --navy:#19203A; --purple:#834CBF; --deep:#372D75; --light:#B394DE; --yellow:#FFBF33;
   --sub:#5C6179; --mute:#9EA1B3; --line:#E6E2F0; --lav:#F4EFFC; --tint:#FBF9FE; --sun:#FFF4D6; --sun-ink:#7A5A12; --green:#2E8B57; --red:#B3261E;
-  --f-head:'Alexandria',system-ui,sans-serif; --f-body:'Readex Pro',system-ui,sans-serif; --f-hand:'Marhey','Readex Pro',sans-serif;
+  --f-head:'IBM Plex Sans Arabic',Tahoma,system-ui,sans-serif; --f-body:'IBM Plex Sans Arabic',Tahoma,system-ui,sans-serif; --f-hand:'IBM Plex Sans Arabic',Tahoma,sans-serif;
   --ease:cubic-bezier(.2,.8,.2,1);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -164,7 +164,7 @@ select.field.empty{color:#9EA1B3}
 'use strict';
 const WA = '201095393567';
 const DEADLINE = Date.parse('2026-12-08T23:59:59+02:00');
-const GRADES = ['سادسة ابتدائي', 'أولى إعدادي', 'تانية إعدادي', 'تالتة إعدادي'];
+const GRADES = ['سادسة ابتدائي', 'أولى إعدادي', 'تانية إعدادي', 'تالتة إعدادي', 'أولى ثانوي'];
 const SCHOOLS = ['حكومي عربي', 'تجريبي لغات', 'خاص عربي', 'خاص لغات', 'دولي'];
 const GOVS = ['القاهرة','الجيزة','الإسكندرية','القليوبية','الدقهلية','الشرقية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء','خارج مصر'];
 const KEY = 'zt_confirm_ref';
