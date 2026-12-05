@@ -88,3 +88,9 @@ test('the endpoint only takes same-site JSON posts', async () => {
   const ok = await call({ method: 'POST', body: { action: 'lookup', phone: '01011281554' } });
   assert.equal(ok.body.students.length, 2);
 });
+
+test('Saudi parent numbers are stored with +966 however they are typed', () => {
+  const { formatPhone } = require('../lib/server/confirm.cjs');
+  for (const n of ['0512345678', '512345678', '+966512345678', '00966 51 234 5678', '٠٥١٢٣٤٥٦٧٨']) assert.equal(formatPhone(n), '+966512345678');
+  assert.equal(formatPhone('01012345678'), '+201012345678');
+});
