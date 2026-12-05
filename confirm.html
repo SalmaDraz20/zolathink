@@ -166,7 +166,7 @@ const WA = '201095393567';
 const DEADLINE = Date.parse('2026-12-08T23:59:59+02:00');
 const GRADES = ['سادسة ابتدائي', 'أولى إعدادي', 'تانية إعدادي', 'تالتة إعدادي', 'أولى ثانوي'];
 const SCHOOLS = ['حكومي عربي', 'تجريبي لغات', 'خاص عربي', 'خاص لغات', 'دولي'];
-const GOVS = ['القاهرة','الجيزة','الإسكندرية','القليوبية','الدقهلية','الشرقية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء','خارج مصر'];
+const GOVS = ['القاهرة','الجيزة','الإسكندرية','القليوبية','الدقهلية','الشرقية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء','السعودية','خارج مصر'];
 const KEY = 'zt_confirm_ref';
 const app = document.getElementById('app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -201,7 +201,7 @@ function phoneScreen(prefill = '', error = '') {
       <h1>اكتب رقم <em>الواتساب</em> اللي سجلت بيه</h1>
       <span class="note">رقمك أو رقم ولي أمرك</span>
       <input class="field phone ltr" id="phone" aria-label="رقم الواتساب" type="tel" inputmode="tel" autocomplete="tel" placeholder="01X XXXX XXXX" value="${esc(prefill)}" autofocus>
-      <p class="hint">بندوّر بيه على الحجز بتاعك.. مش لازم تكتب <bdi dir="ltr">+20</bdi></p>
+      <p class="hint">بندوّر بيه على الحجز بتاعك.. اكتبه زي ما بتكتبه عادي، مصري أو سعودي</p>
       <p class="err" id="err" role="alert">${esc(error)}</p>
     </form>
     <div class="actions"><button class="btn primary" id="go" type="submit" form="f"><span aria-hidden="true">←</span>يلا نكمّل</button></div>`);
@@ -320,7 +320,7 @@ function form(s, session) {
     const bad = [];
     if (data.certName.split(' ').length < 3 || !/^[A-Za-z][A-Za-z .'-]*$/.test(data.certName)) bad.push('certName');
     for (const k of ['grade', 'governorate', 'school']) if (!data[k]) bad.push(k);
-    if (data.parentPhone.replace(/[^\d٠-٩]/g, '').length < 10) bad.push('parentPhone');
+    if (data.parentPhone.replace(/[^\d٠-٩]/g, '').length < 9) bad.push('parentPhone');
     if (!data.consent) bad.push('consent');
     if (bad.length) return mark(bad);
     const go = app.querySelector('#go'); busy(go, true, 'بنأكد مكانك');
