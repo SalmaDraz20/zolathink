@@ -94,3 +94,24 @@ test('Saudi parent numbers are stored with +966 however they are typed', () => {
   for (const n of ['0512345678', '512345678', '+966512345678', '00966 51 234 5678', '٠٥١٢٣٤٥٦٧٨']) assert.equal(formatPhone(n), '+966512345678');
   assert.equal(formatPhone('01012345678'), '+201012345678');
 });
+
+test('a confirmation pushes a notification when NTFY_TOPIC is set, and a failed push never breaks it', async () => {
+  const input = { certName: 'Youssef Mohamed Draz', grade: 'تانية إعدادي', governorate: 'الإسكندرية', school: 'تجريبي لغات', parentPhone: '01012345678', consent: true };
+  const log = [];
+  const c = createConfirm({ token: 't', secret: 's', ntfyTopic: 'zola-test', fetchImpl: fakeFetch(log), now: before });
+  await c.save(c.sign('11111111111111111111111111111111'), input);
+  const push = log.find(l => l.url === 'https://ntfy.sh/');
+  assert.equal(push.body.topic, 'zola-test');
+  assert.match(push.body.title, /يوسف محمد/);
+  assert.match(push.body.message, /Youssef Mohamed Draz/);
+
+  const broken = fakeFetch();
+  const c2 = createConfirm({ token: 't', secret: 's', ntfyTopic: 'zola-test', now: before,
+    fetchImpl: (url, o) => (url === 'https://ntfy.sh/' ? Promise.reject(new Error('down')) : broken(url, o)) });
+  const out = await c2.save(c2.sign('11111111111111111111111111111111'), input);
+  assert.equal(out.code, 'Z-detp7');
+
+  const quiet = []; const c3 = createConfirm({ token: 't', secret: 's', fetchImpl: fakeFetch(quiet), now: before });
+  await c3.save(c3.sign('11111111111111111111111111111111'), input);
+  assert.ok(!quiet.some(l => l.url === 'https://ntfy.sh/'));
+});
