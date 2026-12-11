@@ -428,7 +428,7 @@ if (certForm) {
     const enOk = allEn.length === all.length;
     $('.skills-list', v).innerHTML = all.map((s, i) => `<li class="${i < top.length ? 'top' : ''}">${esc(s)}${enOk ? `<small class="en" dir="ltr">${esc(allEn[i])}</small>` : ''}</li>`).join('');
     if (!c.title) $$('[data-title-only]', v).forEach(n => n.hidden = true);
-    if (!c.titleEn && c.kind !== 'mission0') $('[data-award]', v).hidden = true;
+    if (!c.titleEnUpper) $('[data-award]', v).hidden = true;
     if (c.kind === 'mission0') renderMission0(c, v);
     if (!c.titleReason) $$('[data-reason]', v).forEach(n => n.hidden = true);
     if (!c.issuedEn) $('[data-date]', v).hidden = true;

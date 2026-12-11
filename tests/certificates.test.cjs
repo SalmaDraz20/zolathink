@@ -133,35 +133,17 @@ test('the Journey portfolio has four Missions (0 to 3); an M4 column is ignored'
   assert.deepEqual(c.projects.map(p => p.mission), [0, 3]);
 });
 
-test('Mission 0 codes come from the Mission 0 students table, only once «حضر» is ticked', async () => {
-  const { createHandler } = require('../lib/server/certificates.cjs');
+test('Mission 0 certificates live in the same table, marked Journey = "Mission 0"', () => {
   const rt = s => [{ plain_text: s }];
-  const row = (code, attended, extra = {}) => ({ archived: false, properties: {
-    'الطالب': { title: rt('يوسف محمد دراز') }, 'الكود': { rich_text: rt(code) }, 'الاسم في الشهادة': { rich_text: rt('Youssef Mohamed Draz') },
-    'اللقب': { rich_text: rt('أقوى عارض للأفكار') }, 'حضر': { checkbox: attended },
-    'مشروع Mission 0': { files: [{ name: 'story.jpg', file: { url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/s.jpg' } }] }, ...extra } });
-  const calls = [];
-  const fetchImpl = async (u, o) => { calls.push(u); return { ok: true, json: async () => ({ results: [row('Z-detp7', true), row('Z-abcde', false)] }) }; };
-  const h = createHandler({ token: 't', database: 'certs', mission0: 'm0db', fetchImpl });
-  const get = async code => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = JSON.parse(b); } }; await h({ method: 'GET', url: '/api/certificate?code=' + code }, res); return res; };
-  const ok = await get('z-DETP7');
-  assert.equal(ok.statusCode, 200);
-  const c = ok.body.certificate;
-  assert.equal(c.kind, 'mission0'); assert.equal(c.nameEn, 'Youssef Mohamed Draz'); assert.equal(c.title, 'أقوى عارض للأفكار');
-  assert.equal(c.journey, 'Mission 0'); assert.equal(c.projects.length, 1); assert.match(c.projects[0].image, /s\.jpg$/);
-  assert.ok(calls.every(u => u.includes('/databases/m0db/')), 'letter codes skip the Journey table');
-  const wait = await get('Z-ABCDE');
-  assert.equal(wait.statusCode, 404); assert.equal(wait.body.error, 'not_ready');
-  assert.equal((await get('Z-NOPE1')).body.error, 'not_found');
-});
-
-test('a numeric code still reads the Journey table first', async () => {
-  const { createHandler } = require('../lib/server/certificates.cjs');
-  const rt = s => [{ plain_text: s }];
-  const me = { properties: { Name: { title: rt('سارة') }, Code: { rich_text: rt('294') }, 'M0 project': { rich_text: rt('أ | ب') } } };
-  const fetchImpl = async (u, o) => ({ ok: true, json: async () => ({ results: u.includes('/certs/') ? [me] : [] }) });
-  const h = createHandler({ token: 't', database: 'certs', mission0: 'm0db', fetchImpl });
-  const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = JSON.parse(b); } };
-  await h({ method: 'GET', url: '/api/certificate?code=Z-294' }, res);
-  assert.equal(res.body.certificate.name, 'سارة'); assert.equal(res.body.certificate.kind, undefined);
+  const c = readCertificate({ properties: {
+    Name: { title: rt('يوسف محمد دراز') }, 'Name EN': { rich_text: rt('Youssef Mohamed Draz') }, Code: { rich_text: rt('DETP7') },
+    Journey: { select: { name: 'Mission 0' } }, 'Title (لقب)': { rich_text: rt('أقوى عارض للأفكار') },
+    Issued: { date: { start: '2026-12-11' } },
+    'M0 image': { files: [{ name: 's.jpg', file: { url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/s.jpg' } }] },
+  } });
+  assert.equal(c.kind, 'mission0'); assert.equal(c.code, 'Z-DETP7'); assert.equal(c.nameEn, 'Youssef Mohamed Draz');
+  assert.equal(c.journey, 'Mission 0'); assert.equal(c.titleEnUpper, 'أقوى عارض للأفكار'); assert.equal(c.issuedEn, 'Dec 2026');
+  assert.equal(c.projects.length, 1); assert.equal(c.projects[0].title, 'الـ Storyboard بتاعك');
+  const j = readCertificate({ properties: { Name: { title: rt('سارة') }, 'M0 image': { files: [{ file: { url: 'https://x.test/a.png' } }] } } });
+  assert.equal(j.kind, undefined); assert.equal(j.projects.length, 0, 'Journey cards still need project text');
 });
