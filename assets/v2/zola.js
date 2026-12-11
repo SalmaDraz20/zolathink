@@ -332,12 +332,12 @@ if (certForm) {
     try {
       const r = await fetch('/api/certificate?code=' + encodeURIComponent(code), { signal: AbortSignal.timeout(15000) });
       if (r.status === 503 && code === 'Z-123') { render(DEMO_CERT); return; } // preview before Notion is connected
-      if (r.status === 404) throw Object.assign(new Error(), { nf: true });
+      if (r.status === 404) { const j = await r.json().catch(() => ({})); throw Object.assign(new Error(), { nf: true, ready: j.error === 'not_ready' }); }
       const j = await r.json(); if (!r.ok || !j.ok) throw new Error();
       render(j.certificate);
     } catch (e) {
       box.setAttribute('data-invalid', ''); err.hidden = false;
-      err.textContent = e.nf ? 'الكود ده مش موجود عندنا. اتأكد إنه مكتوب صح، أو كلّمنا على واتساب' : 'حصلت مشكلة في الاتصال. جرّب تاني بعد شوية';
+      err.textContent = e.ready ? 'شهادتك لسه بتتجهز.. هتوصلك رسالة أول ما تبقى جاهزة' : e.nf ? 'الكود ده مش موجود عندنا. اتأكد إنه مكتوب صح، أو كلّمنا على واتساب' : 'حصلت مشكلة في الاتصال. جرّب تاني بعد شوية';
     } finally { btn.disabled = false; btn.firstChild.textContent = 'استلم شهادتك '; }
   }
   // Renders the student's real certificate (first page of the PDF from Notion) in place of the sample design.
@@ -364,7 +364,7 @@ if (certForm) {
       viewer.addEventListener('click', e => { if (e.target === viewer || e.target.closest('[data-close]')) viewer.close(); });
       viewer.addEventListener('close', () => { $('.viewer-body', viewer).innerHTML = ''; });
     }
-    $('[data-v=mission]', viewer).textContent = 'MISSION 0' + p.mission;
+    $('[data-v=mission]', viewer).textContent = missionLabel(p.mission);
     $('[data-v=title]', viewer).textContent = p.title;
     $('[data-v=titleEn]', viewer).textContent = p.titleEn || '';
     const open = $('[data-v=open]', viewer); open.href = p.pdf || p.image;
@@ -409,6 +409,7 @@ if (certForm) {
       fig.hidden = true; sample.hidden = false; imgBtn.hidden = true;
     }
   }
+  const missionLabel = m => (m ? 'MISSION 0' + m : 'MISSION 0');
   function render(c) {
     $('[data-view=enter]').hidden = true; const v = $('[data-view=result]'); v.hidden = false;
     $$('[data-f]', v).forEach(el => { const k = el.dataset.f; if (c[k] != null && c[k] !== '') el.textContent = c[k]; else if (el.dataset.optional !== undefined) el.closest('[data-wrap]')?.setAttribute('hidden', ''); });
@@ -427,7 +428,8 @@ if (certForm) {
     const enOk = allEn.length === all.length;
     $('.skills-list', v).innerHTML = all.map((s, i) => `<li class="${i < top.length ? 'top' : ''}">${esc(s)}${enOk ? `<small class="en" dir="ltr">${esc(allEn[i])}</small>` : ''}</li>`).join('');
     if (!c.title) $$('[data-title-only]', v).forEach(n => n.hidden = true);
-    if (!c.titleEn) $('[data-award]', v).hidden = true;
+    if (!c.titleEnUpper) $('[data-award]', v).hidden = true;
+    if (c.kind === 'mission0') renderMission0(c, v);
     if (!c.titleReason) $$('[data-reason]', v).forEach(n => n.hidden = true);
     if (!c.issuedEn) $('[data-date]', v).hidden = true;
     const pdf = $('#cert-pdf'), img = $('#cert-img');
@@ -437,14 +439,14 @@ if (certForm) {
     $('#share-wa').href = `https://wa.me/?text=${encodeURIComponent('شهادة ' + c.name + ' من Zola Think 🎓 ')}${share}`;
     $('#share-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${share}`;
     $('#share-li').href = `https://www.linkedin.com/sharing/share-offsite/?url=${share}`;
-    // My Zola Mission Portfolio: all five Missions, in order. A Mission without a project shows a locked card:
+    // My Zola Mission Portfolio: the four Journey Missions (0 to 3), in order. A Mission without a project shows a locked card:
     // "waiting for you" if the batch already ran it, "coming soon" if it hasn't happened yet.
     const projects = c.projects || [], gal = $('.polaroids', v), held = c.held || null;
     const icon = '<svg width="40" height="40" viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M12 6h14l8 8v24H12z" stroke="#834CBF" stroke-width="2" stroke-linejoin="round"/><path d="M26 6v8h8M17 24h12M17 30h9" stroke="#834CBF" stroke-width="2" stroke-linecap="round"/></svg>';
     const lock = '<svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="8" y="16" width="20" height="14" rx="3" stroke="#834CBF" stroke-width="2"/><path d="M12.5 16v-4a5.5 5.5 0 0 1 11 0v4" stroke="#834CBF" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="23" r="1.8" fill="#834CBF"/></svg>';
     const star = '<svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 5q0 13 13 13q-13 0-13 13q0-13-13-13q13 0 13-13Z" stroke="#834CBF" stroke-width="2" stroke-linejoin="round"/></svg>';
-    const tag = i => `<small dir="ltr" class="purple" style="font-weight:600;letter-spacing:2px;font-size:11px">MISSION 0${i}</small>`;
-    gal.innerHTML = [0, 1, 2, 3, 4].map(m => {
+    const tag = i => `<small dir="ltr" class="purple" style="font-weight:600;letter-spacing:2px;font-size:11px">${missionLabel(i)}</small>`;
+    gal.innerHTML = [0, 1, 2, 3].map(m => {
       const i = projects.findIndex(p => p.mission === m), p = projects[i];
       if (!p) {
         const soon = held && !held.includes(m);
@@ -458,7 +460,7 @@ if (certForm) {
     }).join('');
     $$('.lock-cta', gal).forEach(a => { a.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(a.dataset.wa)}`; a.target = '_blank'; a.rel = 'noopener'; });
     const prog = $('.journey-progress', v);
-    if (prog) { $('b', prog).textContent = projects.length; $('.bar i', prog).style.width = (projects.length / 5 * 100) + '%'; }
+    if (prog) { $('b', prog).textContent = projects.length; $('.bar i', prog).style.width = (projects.length / 4 * 100) + '%'; }
     gal.onclick = e => { const a = e.target.closest('.polaroid.open'); if (a) openProject(projects[+a.dataset.i]); };
     gal.onkeydown = e => { const a = e.target.closest('.polaroid.open'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openProject(projects[+a.dataset.i]); } };
     // PDF cards show their first page as the picture.
@@ -469,6 +471,31 @@ if (certForm) {
     $$('.podium,[data-reveal]', v).forEach(el => io ? io.observe(el) : el.classList.add('in'));
     scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
     setTimeout(celebrate, reduced ? 0 : 350);
+  }
+  // Mission 0 (the free first session): same page, lighter. The certificate, the title and the
+  // project beside it, then an invitation to the Journey. No skills, podium or portfolio.
+  function renderMission0(c, v) {
+    v.classList.add('m0');
+    $('#cert-lead').innerHTML = 'خلّصت <bdi>Mission 0</bdi> مع <bdi>Zola</bdi>.. ودي أول شهادة في رحلتك';
+    $('#cert-card .desc').innerHTML = 'For completing Zola Think Mission 0: turning school math<br>into a real AI product idea, from first sketch to a storyboard';
+    $('#journey-label').textContent = 'المهمة';
+    $('#title-eyebrow').innerHTML = 'لقبك في <bdi>Mission 0</bdi>';
+    $('#reason-by').innerHTML = '— من مدرّبة <bdi>Mission 0</bdi>';
+    $('#skills-sec').hidden = true; $('#portfolio-sec').hidden = true;
+    const art = $('#title-art'), p = (c.projects || [])[0];
+    if (p) {
+      const thumb = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : '<span class="pdf-thumb"></span><span class="badge-pdf" dir="ltr">PDF</span>';
+      art.innerHTML = `<article class="polaroid open m0-project" role="button" tabindex="0" aria-label="افتح مشروعك"><div class="img">${thumb}</div><small dir="ltr" class="purple" style="font-weight:600;letter-spacing:2px;font-size:11px">MISSION 0</small><h3>${esc(p.title)}</h3><small>فكرتك مرسومة خطوة بخطوة</small></article>`;
+      const card = $('.m0-project', art);
+      card.onclick = () => openProject(p);
+      card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openProject(p); } };
+      art.hidden = false;
+    } else art.hidden = true;
+    const next = $('#next-sec');
+    $('h2', next).innerHTML = 'كمّل الرحلة في <bdi>Journey 01</bdi>';
+    $('.lead', next).innerHTML = '4 <bdi>Missions</bdi>، وفي الآخر <bdi>Portfolio</bdi> كامل وشهادة الـ <bdi>Journey</bdi>';
+    const a = $('.btn', next); a.dataset.wa = 'عايز أحجز مكان في Journey 01'; $('.lbl', a).textContent = 'احجز مكانك';
+    a.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(a.dataset.wa)}`; a.target = '_blank'; a.rel = 'noopener';
   }
   certForm.addEventListener('submit', e => {
     e.preventDefault();

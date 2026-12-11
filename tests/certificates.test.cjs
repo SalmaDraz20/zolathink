@@ -33,11 +33,12 @@ test('handler: bad code, not configured, not found, found', async () => {
   assert.equal((await run(createHandler({}), '/api/certificate?code=Z-483')).statusCode, 503);
   assert.equal((await run(createHandler({ token: 't', database: 'd' }), '/api/certificate', 'POST')).statusCode, 405);
   let sent;
-  const fetchImpl = async (u, o) => { sent = JSON.parse(o.body); return { ok: true, json: async () => ({ results: sent.filter.or[0].rich_text.equals === '483' ? [page] : [] }) }; };
+  const fetchImpl = async (u, o) => { sent = JSON.parse(o.body); return { ok: true, json: async () => ({ results: sent.filter && sent.filter.or[0].rich_text.equals === '483' ? [page] : [] }) }; };
   const h = createHandler({ token: 't', database: 'd', fetchImpl });
   const ok = await run(h, '/api/certificate?code=z-483');
   assert.equal(ok.statusCode, 200); assert.equal(ok.body.certificate.name, 'Youssef Mohamed Draz');
   assert.equal(sent.filter.or[1].rich_text.equals, 'Z-483');
+  // not in the Journey table → falls back to the Mission 0 table, still not found
   assert.equal((await run(h, '/api/certificate?code=Z-999')).statusCode, 404);
 });
 
@@ -123,4 +124,26 @@ test('the lookup says which Missions the batch has already run', async () => {
   const c = JSON.parse(res.body).certificate;
   assert.deepEqual(c.held, [0, 2]);
   assert.deepEqual(c.projects.map(p => p.mission), [0]);
+});
+
+test('the Journey portfolio has four Missions (0 to 3); an M4 column is ignored', () => {
+  const rt = s => [{ plain_text: s }];
+  const c = readCertificate({ properties: { Name: { title: rt('x') },
+    'M0 project': { rich_text: rt('أ | ب') }, 'M3 project': { rich_text: rt('ج | د') }, 'M4 project': { rich_text: rt('هـ | و') } } });
+  assert.deepEqual(c.projects.map(p => p.mission), [0, 3]);
+});
+
+test('Mission 0 certificates live in the same table, marked Journey = "Mission 0"', () => {
+  const rt = s => [{ plain_text: s }];
+  const c = readCertificate({ properties: {
+    Name: { title: rt('يوسف محمد دراز') }, 'Name EN': { rich_text: rt('Youssef Mohamed Draz') }, Code: { rich_text: rt('DETP7') },
+    Journey: { select: { name: 'Mission 0' } }, 'Title (لقب)': { rich_text: rt('أقوى عارض للأفكار') },
+    Issued: { date: { start: '2026-12-11' } },
+    'M0 image': { files: [{ name: 's.jpg', file: { url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/s.jpg' } }] },
+  } });
+  assert.equal(c.kind, 'mission0'); assert.equal(c.code, 'Z-DETP7'); assert.equal(c.nameEn, 'Youssef Mohamed Draz');
+  assert.equal(c.journey, 'Mission 0'); assert.equal(c.titleEnUpper, 'أقوى عارض للأفكار'); assert.equal(c.issuedEn, 'Dec 2026');
+  assert.equal(c.projects.length, 1); assert.equal(c.projects[0].title, 'الـ Storyboard بتاعك');
+  const j = readCertificate({ properties: { Name: { title: rt('سارة') }, 'M0 image': { files: [{ file: { url: 'https://x.test/a.png' } }] } } });
+  assert.equal(j.kind, undefined); assert.equal(j.projects.length, 0, 'Journey cards still need project text');
 });
