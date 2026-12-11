@@ -33,11 +33,12 @@ test('handler: bad code, not configured, not found, found', async () => {
   assert.equal((await run(createHandler({}), '/api/certificate?code=Z-483')).statusCode, 503);
   assert.equal((await run(createHandler({ token: 't', database: 'd' }), '/api/certificate', 'POST')).statusCode, 405);
   let sent;
-  const fetchImpl = async (u, o) => { sent = JSON.parse(o.body); return { ok: true, json: async () => ({ results: sent.filter.or[0].rich_text.equals === '483' ? [page] : [] }) }; };
+  const fetchImpl = async (u, o) => { sent = JSON.parse(o.body); return { ok: true, json: async () => ({ results: sent.filter && sent.filter.or[0].rich_text.equals === '483' ? [page] : [] }) }; };
   const h = createHandler({ token: 't', database: 'd', fetchImpl });
   const ok = await run(h, '/api/certificate?code=z-483');
   assert.equal(ok.statusCode, 200); assert.equal(ok.body.certificate.name, 'Youssef Mohamed Draz');
   assert.equal(sent.filter.or[1].rich_text.equals, 'Z-483');
+  // not in the Journey table → falls back to the Mission 0 table, still not found
   assert.equal((await run(h, '/api/certificate?code=Z-999')).statusCode, 404);
 });
 
@@ -130,4 +131,37 @@ test('the Journey portfolio has four Missions (0 to 3); an M4 column is ignored'
   const c = readCertificate({ properties: { Name: { title: rt('x') },
     'M0 project': { rich_text: rt('أ | ب') }, 'M3 project': { rich_text: rt('ج | د') }, 'M4 project': { rich_text: rt('هـ | و') } } });
   assert.deepEqual(c.projects.map(p => p.mission), [0, 3]);
+});
+
+test('Mission 0 codes come from the Mission 0 students table, only once «حضر» is ticked', async () => {
+  const { createHandler } = require('../lib/server/certificates.cjs');
+  const rt = s => [{ plain_text: s }];
+  const row = (code, attended, extra = {}) => ({ archived: false, properties: {
+    'الطالب': { title: rt('يوسف محمد دراز') }, 'الكود': { rich_text: rt(code) }, 'الاسم في الشهادة': { rich_text: rt('Youssef Mohamed Draz') },
+    'اللقب': { rich_text: rt('أقوى عارض للأفكار') }, 'حضر': { checkbox: attended },
+    'مشروع Mission 0': { files: [{ name: 'story.jpg', file: { url: 'https://prod-files-secure.s3.us-west-2.amazonaws.com/s.jpg' } }] }, ...extra } });
+  const calls = [];
+  const fetchImpl = async (u, o) => { calls.push(u); return { ok: true, json: async () => ({ results: [row('Z-detp7', true), row('Z-abcde', false)] }) }; };
+  const h = createHandler({ token: 't', database: 'certs', mission0: 'm0db', fetchImpl });
+  const get = async code => { const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = JSON.parse(b); } }; await h({ method: 'GET', url: '/api/certificate?code=' + code }, res); return res; };
+  const ok = await get('z-DETP7');
+  assert.equal(ok.statusCode, 200);
+  const c = ok.body.certificate;
+  assert.equal(c.kind, 'mission0'); assert.equal(c.nameEn, 'Youssef Mohamed Draz'); assert.equal(c.title, 'أقوى عارض للأفكار');
+  assert.equal(c.journey, 'Mission 0'); assert.equal(c.projects.length, 1); assert.match(c.projects[0].image, /s\.jpg$/);
+  assert.ok(calls.every(u => u.includes('/databases/m0db/')), 'letter codes skip the Journey table');
+  const wait = await get('Z-ABCDE');
+  assert.equal(wait.statusCode, 404); assert.equal(wait.body.error, 'not_ready');
+  assert.equal((await get('Z-NOPE1')).body.error, 'not_found');
+});
+
+test('a numeric code still reads the Journey table first', async () => {
+  const { createHandler } = require('../lib/server/certificates.cjs');
+  const rt = s => [{ plain_text: s }];
+  const me = { properties: { Name: { title: rt('سارة') }, Code: { rich_text: rt('294') }, 'M0 project': { rich_text: rt('أ | ب') } } };
+  const fetchImpl = async (u, o) => ({ ok: true, json: async () => ({ results: u.includes('/certs/') ? [me] : [] }) });
+  const h = createHandler({ token: 't', database: 'certs', mission0: 'm0db', fetchImpl });
+  const res = { headers: {}, setHeader(k, v) { this.headers[k] = v; }, end(b) { this.body = JSON.parse(b); } };
+  await h({ method: 'GET', url: '/api/certificate?code=Z-294' }, res);
+  assert.equal(res.body.certificate.name, 'سارة'); assert.equal(res.body.certificate.kind, undefined);
 });
