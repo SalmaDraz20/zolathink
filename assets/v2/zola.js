@@ -482,6 +482,8 @@ if (certForm) {
     $('#title-eyebrow').innerHTML = 'لقبك في <bdi>Mission 0</bdi>';
     $('#reason-by').innerHTML = '— من مدرّبة <bdi>Mission 0</bdi>';
     $('#skills-sec').hidden = true; $('#portfolio-sec').hidden = true;
+    // The title already sits on the certificate and in the details; Mission 0 skips the big title section.
+    $('#title-eyebrow').closest('section').hidden = true;
     const art = $('#title-art'), p = (c.projects || [])[0];
     if (p) {
       const thumb = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy">` : '<span class="pdf-thumb"></span><span class="badge-pdf" dir="ltr">PDF</span>';
