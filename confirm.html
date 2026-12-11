@@ -163,7 +163,7 @@ select.field.empty{color:#9EA1B3}
 (() => {
 'use strict';
 const WA = '201095393567';
-const DEADLINE = Date.parse('2026-12-10T23:59:59+02:00');
+const DEADLINE = Date.parse('2026-12-11T23:59:59+02:00');
 const GRADES = ['سادسة ابتدائي', 'أولى إعدادي', 'تانية إعدادي', 'تالتة إعدادي', 'أولى ثانوي'];
 const SCHOOLS = ['حكومي عربي', 'تجريبي لغات', 'خاص عربي', 'خاص لغات', 'دولي'];
 const GOVS = ['القاهرة','الجيزة','الإسكندرية','القليوبية','الدقهلية','الشرقية','الغربية','المنوفية','البحيرة','كفر الشيخ','دمياط','بورسعيد','الإسماعيلية','السويس','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','شمال سيناء','جنوب سيناء','السعودية','خارج مصر'];
@@ -255,7 +255,7 @@ function closed() {
   show(`<div class="state">
       <svg class="art" viewBox="0 0 120 120" fill="none" aria-hidden="true"><circle cx="60" cy="60" r="48" fill="#F3EEFB"/><rect x="40" y="54" width="40" height="30" rx="7" stroke="#834CBF" stroke-width="5"/><path d="M48 54v-8a12 12 0 0 1 24 0v8" stroke="#834CBF" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="69" r="4" fill="#834CBF"/></svg>
       <h1>التأكيد قفل</h1>
-      <p>آخر ميعاد كان الخميس 10 ديسمبر الساعة 11:59 بالليل.<br>اتواصل معانا على الواتساب وهنشوفلك الموضوع</p>
+      <p>آخر ميعاد كان الجمعة 11 ديسمبر الساعة 11:59 بالليل.<br>اتواصل معانا على الواتساب وهنشوفلك الموضوع</p>
     </div>
     <div class="actions"><a class="btn primary" href="${waLink('أهلًا، كنت عايز أأكد حضور Mission 0 بس التأكيد قفل')}" target="_blank" rel="noopener">${waIcon}اتواصل معانا على الواتساب</a></div>`);
 }
@@ -289,7 +289,7 @@ function form(s, session) {
     </form>
     <p class="err" id="err" role="alert"></p>
     <div class="actions"><button class="btn primary" id="go" type="submit" form="f"><span aria-hidden="true">←</span>أكّد مكاني وخد الكود</button>
-    <p class="hint" style="text-align:center;margin:0">آخر ميعاد للتأكيد: الخميس 10 ديسمبر، 11:59 بالليل</p>
+    <p class="hint" style="text-align:center;margin:0">آخر ميعاد للتأكيد: الجمعة 11 ديسمبر، 11:59 بالليل</p>
     <button class="link" id="other" type="button">مش ${esc(first(s.name))}؟ ادخل برقم تاني</button></div>`);
   const f = app.querySelector('#f');
   const val = { grade: s.grade || '', school: s.school || '' };
