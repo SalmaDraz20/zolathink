@@ -437,14 +437,14 @@ if (certForm) {
     $('#share-wa').href = `https://wa.me/?text=${encodeURIComponent('شهادة ' + c.name + ' من Zola Think 🎓 ')}${share}`;
     $('#share-fb').href = `https://www.facebook.com/sharer/sharer.php?u=${share}`;
     $('#share-li').href = `https://www.linkedin.com/sharing/share-offsite/?url=${share}`;
-    // My Zola Mission Portfolio: all five Missions, in order. A Mission without a project shows a locked card:
+    // My Zola Mission Portfolio: the four Journey Missions (0 to 3), in order. A Mission without a project shows a locked card:
     // "waiting for you" if the batch already ran it, "coming soon" if it hasn't happened yet.
     const projects = c.projects || [], gal = $('.polaroids', v), held = c.held || null;
     const icon = '<svg width="40" height="40" viewBox="0 0 44 44" fill="none" aria-hidden="true"><path d="M12 6h14l8 8v24H12z" stroke="#834CBF" stroke-width="2" stroke-linejoin="round"/><path d="M26 6v8h8M17 24h12M17 30h9" stroke="#834CBF" stroke-width="2" stroke-linecap="round"/></svg>';
     const lock = '<svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><rect x="8" y="16" width="20" height="14" rx="3" stroke="#834CBF" stroke-width="2"/><path d="M12.5 16v-4a5.5 5.5 0 0 1 11 0v4" stroke="#834CBF" stroke-width="2" stroke-linecap="round"/><circle cx="18" cy="23" r="1.8" fill="#834CBF"/></svg>';
     const star = '<svg width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 5q0 13 13 13q-13 0-13 13q0-13-13-13q13 0 13-13Z" stroke="#834CBF" stroke-width="2" stroke-linejoin="round"/></svg>';
     const tag = i => `<small dir="ltr" class="purple" style="font-weight:600;letter-spacing:2px;font-size:11px">MISSION 0${i}</small>`;
-    gal.innerHTML = [0, 1, 2, 3, 4].map(m => {
+    gal.innerHTML = [0, 1, 2, 3].map(m => {
       const i = projects.findIndex(p => p.mission === m), p = projects[i];
       if (!p) {
         const soon = held && !held.includes(m);
@@ -458,7 +458,7 @@ if (certForm) {
     }).join('');
     $$('.lock-cta', gal).forEach(a => { a.href = `https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(a.dataset.wa)}`; a.target = '_blank'; a.rel = 'noopener'; });
     const prog = $('.journey-progress', v);
-    if (prog) { $('b', prog).textContent = projects.length; $('.bar i', prog).style.width = (projects.length / 5 * 100) + '%'; }
+    if (prog) { $('b', prog).textContent = projects.length; $('.bar i', prog).style.width = (projects.length / 4 * 100) + '%'; }
     gal.onclick = e => { const a = e.target.closest('.polaroid.open'); if (a) openProject(projects[+a.dataset.i]); };
     gal.onkeydown = e => { const a = e.target.closest('.polaroid.open'); if (a && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); openProject(projects[+a.dataset.i]); } };
     // PDF cards show their first page as the picture.

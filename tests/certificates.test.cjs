@@ -124,3 +124,10 @@ test('the lookup says which Missions the batch has already run', async () => {
   assert.deepEqual(c.held, [0, 2]);
   assert.deepEqual(c.projects.map(p => p.mission), [0]);
 });
+
+test('the Journey portfolio has four Missions (0 to 3); an M4 column is ignored', () => {
+  const rt = s => [{ plain_text: s }];
+  const c = readCertificate({ properties: { Name: { title: rt('x') },
+    'M0 project': { rich_text: rt('أ | ب') }, 'M3 project': { rich_text: rt('ج | د') }, 'M4 project': { rich_text: rt('هـ | و') } } });
+  assert.deepEqual(c.projects.map(p => p.mission), [0, 3]);
+});
